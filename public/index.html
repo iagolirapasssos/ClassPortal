@@ -1,27 +1,93 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Criar ou Entrar em Sala</title>
-    <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ClassPortal: mural da sala de aula. O professor cria a sala e os alunos entram com um código para publicar textos, imagens e desenhos.">
+  <meta name="theme-color" content="#4338ca">
+  <title>ClassPortal - Mural da sala de aula</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/config.js"></script>
+  <script type="module" src="js/home.js"></script>
 </head>
 <body>
-    <div class="container">
-        <div class="card" id="createRoom">
-            <h2>Criar Sala</h2>
-            <input type="text" id="roomNameInput" placeholder="Nome da Sala">
-            <button id="createRoomBtn">Criar Sala</button>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="material-symbols-outlined brand-icon" aria-hidden="true">co_present</span>
+      <span>ClassPortal</span>
+    </a>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <h1>O mural da sua sala de aula</h1>
+      <p>O professor cria a sala e compartilha o código. Os alunos entram pelo celular ou computador e publicam textos, fotos e desenhos.</p>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="join-title">
+        <div class="card-head">
+          <span class="material-symbols-outlined card-icon" aria-hidden="true">login</span>
+          <h2 id="join-title">Entrar numa sala</h2>
         </div>
-        
-        <div class="card" id="enterRoom">
-            <h2>Entrar na Sala</h2>
-            <input type="text" id="roomCodeInput" placeholder="Código da Sala">
-            <input type="text" id="studentNameInput" placeholder="Seu Nome">
-            <button id="enterRoomBtn">Entrar na Sala</button>
+        <form id="joinForm" class="form" autocomplete="on" novalidate>
+          <label class="field">
+            <span>Código da sala</span>
+            <input id="joinCode" name="code" type="text" inputmode="text" autocapitalize="characters" maxlength="6" placeholder="Ex: K7P2QX" required>
+          </label>
+          <p id="joinRoomName" class="hint" hidden></p>
+          <label class="field">
+            <span>Seu nome</span>
+            <input id="joinName" name="name" type="text" maxlength="60" placeholder="Como o professor vai te ver" autocomplete="name" required>
+          </label>
+          <button class="btn btn-primary btn-block" type="submit">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>Entrar
+          </button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="create-title">
+        <div class="card-head">
+          <span class="material-symbols-outlined card-icon" aria-hidden="true">add_circle</span>
+          <h2 id="create-title">Criar uma sala</h2>
         </div>
+        <form id="createForm" class="form" novalidate>
+          <label class="field">
+            <span>Nome da sala</span>
+            <input id="createName" name="room" type="text" maxlength="80" placeholder="Ex: 8º ano A - Ciências" required>
+          </label>
+          <label class="field">
+            <span>Seu nome (professor)</span>
+            <input id="createTeacher" name="teacher" type="text" maxlength="60" placeholder="Ex: Prof. Ana" autocomplete="name">
+          </label>
+          <button class="btn btn-primary btn-block" type="submit">
+            <span class="material-symbols-outlined" aria-hidden="true">add</span>Criar sala
+          </button>
+          <button id="sampleBtn" class="btn btn-ghost btn-block" type="button" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>Criar sala de exemplo
+          </button>
+        </form>
+      </section>
     </div>
-    <script src="script.js"></script>
+
+    <section id="mySection" class="card" aria-labelledby="my-title" hidden>
+      <div class="card-head">
+        <span class="material-symbols-outlined card-icon" aria-hidden="true">bookmarks</span>
+        <h2 id="my-title">Minhas salas neste aparelho</h2>
+      </div>
+      <ul id="myRooms" class="room-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>ClassPortal &copy; 2024-2026 Francisco Iago Lira Passos (Prof. Iago Lira)</span>
+    <a href="https://github.com/iagolirapasssos/ClassPortal" rel="noopener">Código-fonte</a>
+    <a href="https://github.com/iagolirapasssos/ClassPortal/blob/main/COMMERCIAL-LICENSE.md" rel="noopener">Licença: grátis para escolas, comercial para empresas</a>
+  </footer>
 </body>
 </html>

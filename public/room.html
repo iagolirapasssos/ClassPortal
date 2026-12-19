@@ -1,109 +1,97 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sala</title>
-    <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        .drawing-tools i {
-            font-size: 24px; /* Tamanho dos ícones */
-            margin: 0 10px;
-            cursor: pointer;
-        }
-        #drawCanvas {
-            border: 1px solid #000;
-        }
-        #drawModal {
-            display: none; /* Inicialmente oculto */
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            justify-content: center;
-            align-items: center;
-        }
-        #drawModal .modal-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            background: #fff;
-            border-radius: 8px;
-        }
-        #canvasImageInput {
-            display: none;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4338ca">
+  <title>Sala - ClassPortal</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/config.js"></script>
+  <script type="module" src="js/room.js"></script>
 </head>
 <body>
-    <div class="container">
-        <div class="card" id="roomContainer">
-            <h2 id="roomTitle"></h2>
-            <p id="roomCodeDisplay" class="room-code"></p>
-            <div id="posts"></div>
-            <div class="post-form">
-                <div class="post-input-container">
-                    <div class="file-input-wrapper">
-                        <input type="file" id="postImage" accept="image/*">
-                        <label for="postImage" class="file-input-label">
-                            <i class="fas fa-paperclip"></i>
-                        </label>
-                    </div>
-                    <textarea id="postText" placeholder="Digite seu texto aqui..."></textarea>
-                    <button id="postBtn">
-                        <i class="fas fa-paper-plane"></i>
-                    </button>
-                    <button id="drawBtn" class="draw-btn">
-                        <i class="fas fa-paint-brush"></i>
-                    </button>
-                </div>
-            </div>
-            <button id="logoutBtn" class="logout-btn">Sair da Sala</button>
-            
-            <!-- Modal de desenho -->
-            <div id="drawModal" class="modal">
-                <div class="modal-content">
-                    <span id="closeDrawModal" class="close-modal">&times;</span>
-                    <h2>Desenhe e pinte sua criação</h2>
-                    
-                    <!-- Canvas -->
-                    <canvas id="drawCanvas" width="500" height="400"></canvas>
-                    
-                    <!-- Ferramentas de desenho -->
-                    <div class="drawing-tools">
-                        <label for="colorPicker">
-                            <i class="fas fa-palette" title="Escolher Cor"></i>
-                        </label>
-                        <input type="color" id="colorPicker" value="#000000" style="display: none;">
-                        
-                        <i id="fillBtn" class="fas fa-fill" title="Preencher Fundo"></i>
-                        <i id="eraseBtn" class="fas fa-eraser" title="Borracha"></i>
-                        <i id="clearCanvasBtn" class="fas fa-trash" title="Limpar Canvas"></i>
-                        <label for="canvasImageInput">
-                            <i class="fas fa-upload" title="Carregar Imagem"></i>
-                        </label>
-                        <input type="file" id="canvasImageInput" accept="image/*">
-                        
-                        <i id="increaseBrushSize" class="fas fa-plus-circle" title="Aumentar Tamanho do Pincel"></i>
-                        <i id="decreaseBrushSize" class="fas fa-minus-circle" title="Diminuir Tamanho do Pincel"></i>
-                        <i id="increaseEraserSize" class="fas fa-plus-circle" title="Aumentar Tamanho da Borracha"></i>
-                        <i id="decreaseEraserSize" class="fas fa-minus-circle" title="Diminuir Tamanho da Borracha"></i>
-                    </div>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="material-symbols-outlined brand-icon" aria-hidden="true">co_present</span>
+      <span>ClassPortal</span>
+    </a>
+    <a class="btn btn-ghost btn-small" href="index.html">
+      <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>Minhas salas
+    </a>
+  </header>
 
-                    <!-- Botão de salvar -->
-                    <button id="saveDrawingBtn">
-                        <i class="fas fa-save" title="Salvar Desenho"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
+  <main class="page page-room">
+    <section class="card room-header">
+      <div class="room-title">
+        <h1 id="roomName">Carregando sala...</h1>
+        <p id="roomMeta" class="muted"></p>
+      </div>
+      <div class="room-code-box">
+        <span class="muted small">Código</span>
+        <button id="copyCode" class="code-chip" title="Copiar código" aria-label="Copiar código da sala">
+          <span id="roomCode">------</span>
+          <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+        </button>
+        <button id="copyLink" class="btn btn-ghost btn-small">
+          <span class="material-symbols-outlined" aria-hidden="true">link</span>Copiar convite
+        </button>
+      </div>
+      <div id="teacherBar" class="teacher-bar" hidden>
+        <span class="pill"><span class="material-symbols-outlined" aria-hidden="true">groups</span><span id="studentsCount">0</span> alunos entraram</span>
+        <button id="lockBtn" class="btn btn-ghost btn-small"></button>
+        <button id="deleteRoomBtn" class="btn btn-ghost btn-small danger-text">
+          <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>Apagar sala
+        </button>
+      </div>
+    </section>
+
+    <div id="lockedBanner" class="banner" hidden>
+      <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+      <span>O professor pausou as publicações. Você ainda pode ver o mural.</span>
     </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
-    <script src="script.js"></script>
+
+    <section id="composer" class="card composer" aria-label="Nova publicação">
+      <textarea id="postText" maxlength="2000" rows="3" placeholder="Escreva aqui... (Ctrl+Enter para publicar)"></textarea>
+      <div id="preview" class="preview" hidden>
+        <img id="previewImg" alt="Imagem que será publicada">
+        <button id="removeImage" class="icon-btn preview-remove" title="Tirar imagem" aria-label="Tirar imagem">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="composer-actions">
+        <label class="btn btn-ghost btn-small" title="Anexar foto ou imagem">
+          <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>Imagem
+          <input id="postImage" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+        </label>
+        <button id="drawBtn" class="btn btn-ghost btn-small" title="Fazer um desenho">
+          <span class="material-symbols-outlined" aria-hidden="true">brush</span>Desenhar
+        </button>
+        <span class="spacer"></span>
+        <span id="charCount" class="muted small">0/2000</span>
+        <button id="postBtn" class="btn btn-primary">
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>Publicar
+        </button>
+      </div>
+    </section>
+
+    <section aria-label="Mural">
+      <div id="posts" class="posts" aria-live="polite"></div>
+      <p id="emptyState" class="empty" hidden>
+        <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+        Nenhuma publicação ainda. Seja o primeiro!
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>ClassPortal &copy; 2024-2026 Francisco Iago Lira Passos (Prof. Iago Lira)</span>
+    <a href="https://github.com/iagolirapasssos/ClassPortal" rel="noopener">Código-fonte</a>
+    <a href="https://github.com/iagolirapasssos/ClassPortal/blob/main/COMMERCIAL-LICENSE.md" rel="noopener">Licença: grátis para escolas, comercial para empresas</a>
+  </footer>
 </body>
 </html>

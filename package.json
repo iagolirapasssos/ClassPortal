@@ -1,18 +1,26 @@
 {
-  "name": "ClassPortal",
-  "version": "1.0.0",
-  "description": "Projeto de gerenciamento de salas",
-  "main": "server.js",
+  "name": "classportal",
+  "version": "2.0.0",
+  "description": "Mural de sala de aula: o professor cria a sala, os alunos entram com um código e publicam textos, imagens e desenhos.",
+  "main": "server/index.js",
+  "private": true,
+  "author": "Francisco Iago Lira Passos (Prof. Iago Lira)",
+  "homepage": "https://github.com/iagolirapasssos/ClassPortal",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test",
+    "build:demo": "node scripts/build-demo.js"
   },
   "dependencies": {
-    "body-parser": "^1.20.2",
-    "cors": "^2.8.5",
-    "crypto": "^1.0.1",
-    "express": "^4.19.2",
-    "fs-extra": "^11.1.1",
-    "multer": "^1.4.5-lts.1",
-    "uuid": "^10.0.0"
-  }
+    "compression": "^1.8.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.2"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0"
 }
