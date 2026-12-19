@@ -1,6 +1,6 @@
-import { api } from './api.js';
-import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink } from './common.js';
-import { openDrawing } from './draw.js';
+import { api } from './api.js?v=2.0.1';
+import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink } from './common.js?v=2.0.1';
+import { openDrawing } from './draw.js?v=2.0.1';
 
 renderDemoBanner();
 

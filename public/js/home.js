@@ -1,5 +1,5 @@
-import { api, isDemo } from './api.js';
-import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner } from './common.js';
+import { api, isDemo } from './api.js?v=2.0.1';
+import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner } from './common.js?v=2.0.1';
 
 renderDemoBanner();
 

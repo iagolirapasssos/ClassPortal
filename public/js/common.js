@@ -1,5 +1,5 @@
 // Utilidades compartilhadas pelas páginas.
-import { isDemo } from './api.js';
+import { isDemo } from './api.js?v=2.0.1';
 
 /* ---------- Elementos ---------- */
 

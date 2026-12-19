@@ -109,6 +109,14 @@ Para ligar: Settings > Pages > Source: **GitHub Actions**.
 
 Também dá para deixar o site no Pages e a API num servidor: em `public/js/config.js` use `mode: 'server'` e `apiBase: 'https://sua-api'`, e no servidor defina `CORS_ORIGINS=https://iagolirapasssos.github.io`.
 
+## Atualizações
+
+Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.0.1`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
+
+```bash
+grep -rl 'v=2.0.1' public | xargs sed -i 's/v=2.0.1/v=2.0.2/g'
+```
+
 ## Testes
 
 ```bash
