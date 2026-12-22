@@ -1,6 +1,7 @@
-import { api, isTestTab } from './api.js?v=2.1.3';
-import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink, pageUrl, shortId } from './common.js?v=2.1.3';
-import { openDrawing } from './draw.js?v=2.1.3';
+import { api, isTestTab } from './api.js?v=2.1.4';
+import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink, pageUrl, shortId } from './common.js?v=2.1.4';
+import { openDrawing } from './draw.js?v=2.1.4';
+import { openInviteQr } from './qr.js?v=2.1.4';
 
 renderDemoBanner();
 
@@ -58,6 +59,9 @@ function renderHeader() {
 
 $('#copyCode').addEventListener('click', async () => {
   toast((await copyText(code)) ? 'Código copiado.' : 'Não foi possível copiar.', 'ok');
+});
+$('#qrBtn').addEventListener('click', () => {
+  openInviteQr({ code, roomName: (room && room.name) || session.roomName || code, link: roomLink(code, room && room.fp) });
 });
 $('#copyLink').addEventListener('click', async () => {
   const ok = await copyText(roomLink(code, room && room.fp));
@@ -242,7 +246,7 @@ if (api.mode === 'p2p') {
       const frame = el('iframe', {
         class: 'preview-frame',
         title: 'Visão do aluno',
-        src: `index.html?code=${encodeURIComponent(code)}&teste=1&v=2.1.3`,
+        src: `index.html?code=${encodeURIComponent(code)}&teste=1&v=2.1.4`,
       });
       const overlay = el(
         'div',

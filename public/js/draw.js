@@ -1,6 +1,6 @@
 // Editor de desenho simples, sem bibliotecas: lápis, borracha, balde de tinta,
 // cores, espessura, desfazer, limpar e imagem de fundo. Funciona com mouse e toque.
-import { el, icon, toast, confirmDialog } from './common.js?v=2.1.3';
+import { el, icon, toast, confirmDialog } from './common.js?v=2.1.4';
 
 const COLORS = ['#111827', '#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#ffffff'];
 const W = 960;

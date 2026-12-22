@@ -16,7 +16,7 @@ O ClassPortal funciona de dois jeitos:
 ## Recursos
 
 - Criar sala com nome e nome do professor; código curto, sem letras que confundem (0/O, 1/I/L).
-- Link de convite que já preenche o código.
+- Link de convite e QR Code (em tela grande para projetar, ou em imagem para imprimir) que já preenchem o código.
 - Alunos publicam texto, imagem (PNG, JPG, GIF, WEBP) ou desenho feito na hora.
 - Editor de desenho próprio: lápis, borracha, balde de tinta, cores, espessura, desfazer, imagem de fundo. Funciona com dedo e mouse.
 - Professor: contador de alunos, pausar/liberar publicações, apagar qualquer publicação, apagar a sala.
@@ -37,7 +37,7 @@ O navegador do professor faz o papel do servidor:
 
 Segurança:
 
-- Prefira mandar o **link de convite** (botão Copiar convite): ele já leva a identidade da sala, e nenhum outro aparelho consegue se passar pela sala do professor.
+- Prefira o **QR Code** ou o **link de convite**: ele já leva a identidade da sala, e nenhum outro aparelho consegue se passar pela sala do professor.
 - Textos aparecem sempre como texto, imagens só em PNG, JPG, GIF ou WEBP de até 3 MB, e cada conexão tem limite de pedidos por minuto.
 - Nenhuma chave de professor ou aluno é enviada para outros aparelhos.
 
@@ -143,10 +143,10 @@ Também dá para deixar o site no Pages e a API num servidor: em `public/js/conf
 
 ## Atualizações
 
-Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.1.3`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
+Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.1.4`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
 
 ```bash
-grep -rl 'v=2.1.3' public | xargs sed -i 's/v=2.1.3/v=2.1.4/g'
+grep -rl 'v=2.1.4' public | xargs sed -i 's/v=2.1.4/v=2.1.5/g'
 ```
 
 ## Testes
@@ -182,6 +182,7 @@ A chave vai no cabeçalho `Authorization: Bearer <chave>`.
 ## Componentes de terceiros
 
 - [PeerJS](https://github.com/peers/peerjs) 1.5.5, licença MIT, em `public/vendor/peerjs/`.
+- [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (Kazuhiko Arase), licença MIT, em `public/vendor/qrcode/`. QR Code é marca registrada da DENSO WAVE.
 
 ## Licença
 
