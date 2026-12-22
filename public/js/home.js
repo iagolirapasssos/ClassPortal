@@ -1,6 +1,6 @@
-import { api, isDemo, isTestTab } from './api.js?v=2.1.2';
-import { pins } from './p2p.js?v=2.1.2';
-import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner, pageUrl } from './common.js?v=2.1.2';
+import { api, isDemo, isTestTab } from './api.js?v=2.1.3';
+import { pins } from './p2p.js?v=2.1.3';
+import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner, pageUrl } from './common.js?v=2.1.3';
 
 renderDemoBanner();
 

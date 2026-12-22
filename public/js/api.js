@@ -4,7 +4,7 @@
 //  - p2p: sem servidor; o navegador do professor guarda a sala e os alunos se
 //    conectam direto a ele (GitHub Pages). Veja p2p.js.
 
-import { createP2PApi } from './p2p.js?v=2.1.2';
+import { createP2PApi } from './p2p.js?v=2.1.3';
 
 const cfg = window.CLASSPORTAL_CONFIG || { mode: 'server', apiBase: '' };
 

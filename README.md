@@ -143,10 +143,10 @@ Também dá para deixar o site no Pages e a API num servidor: em `public/js/conf
 
 ## Atualizações
 
-Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.1.2`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
+Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.1.3`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
 
 ```bash
-grep -rl 'v=2.1.2' public | xargs sed -i 's/v=2.1.2/v=2.1.3/g'
+grep -rl 'v=2.1.3' public | xargs sed -i 's/v=2.1.3/v=2.1.4/g'
 ```
 
 ## Testes

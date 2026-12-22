@@ -1,6 +1,6 @@
-import { api, isTestTab } from './api.js?v=2.1.2';
-import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink, pageUrl, shortId } from './common.js?v=2.1.2';
-import { openDrawing } from './draw.js?v=2.1.2';
+import { api, isTestTab } from './api.js?v=2.1.3';
+import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink, pageUrl, shortId } from './common.js?v=2.1.3';
+import { openDrawing } from './draw.js?v=2.1.3';
 
 renderDemoBanner();
 
@@ -242,7 +242,7 @@ if (api.mode === 'p2p') {
       const frame = el('iframe', {
         class: 'preview-frame',
         title: 'Visão do aluno',
-        src: `index.html?code=${encodeURIComponent(code)}&teste=1`,
+        src: `index.html?code=${encodeURIComponent(code)}&teste=1&v=2.1.3`,
       });
       const overlay = el(
         'div',
