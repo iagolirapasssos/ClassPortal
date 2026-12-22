@@ -33,6 +33,13 @@ O navegador do professor faz o papel do servidor:
 2. Com a página da sala aberta, o aparelho do professor fica disponível para a turma, e a tela não apaga sozinha.
 3. Os alunos entram com o código. O aparelho de cada aluno se conecta ao do professor por WebRTC, usando o [PeerJS](https://peerjs.com/). O serviço público e gratuito do PeerJS só apresenta os aparelhos um ao outro; as publicações vão direto de um aparelho para o outro. Quando a rede bloqueia a conexão direta, o PeerJS usa um relé (TURN), e os dados continuam criptografados.
 4. O professor confere a chave de cada aluno antes de aceitar uma publicação, com as mesmas regras do servidor.
+5. O aluno confere que está falando com o aparelho do professor: cada sala tem um par de chaves ECDSA criado no aparelho do professor (a chave privada nunca sai dele). Ao conectar, o aluno manda um desafio aleatório e só continua se a resposta vier assinada pela chave da sala. A identidade da sala vem no link de convite (`#k=...`); quem entra só com o código guarda a identidade na primeira conexão. As seis primeiras letras aparecem na tela do professor e dos alunos, para conferir de olho.
+
+Segurança:
+
+- Prefira mandar o **link de convite** (botão Copiar convite): ele já leva a identidade da sala, e nenhum outro aparelho consegue se passar pela sala do professor.
+- Textos aparecem sempre como texto, imagens só em PNG, JPG, GIF ou WEBP de até 3 MB, e cada conexão tem limite de pedidos por minuto.
+- Nenhuma chave de professor ou aluno é enviada para outros aparelhos.
 
 Cuidados:
 
@@ -136,10 +143,10 @@ Também dá para deixar o site no Pages e a API num servidor: em `public/js/conf
 
 ## Atualizações
 
-Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.1.0`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
+Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.1.1`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
 
 ```bash
-grep -rl 'v=2.1.0' public | xargs sed -i 's/v=2.1.0/v=2.1.1/g'
+grep -rl 'v=2.1.1' public | xargs sed -i 's/v=2.1.1/v=2.1.2/g'
 ```
 
 ## Testes

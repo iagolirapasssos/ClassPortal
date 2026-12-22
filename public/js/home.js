@@ -1,5 +1,6 @@
-import { api, isDemo, isTestTab } from './api.js?v=2.1.0';
-import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner, pageUrl } from './common.js?v=2.1.0';
+import { api, isDemo, isTestTab } from './api.js?v=2.1.1';
+import { pins } from './p2p.js?v=2.1.1';
+import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner, pageUrl } from './common.js?v=2.1.1';
 
 renderDemoBanner();
 
@@ -169,6 +170,14 @@ renderMyRooms();
 /* Link de convite: index.html?code=XXXXXX */
 const params = new URLSearchParams(window.location.search);
 const invited = normalize(params.get('code') || '');
+// Identidade do professor vinda do link de convite (#k=...): o aparelho só
+// aceita a sala se ela assinar com essa chave.
+const linkFp = new URLSearchParams(window.location.hash.slice(1)).get('k');
+if (invited && linkFp && api.mode === 'p2p') {
+  const pinned = pins.get(invited);
+  if (!pinned) pins.set(invited, linkFp);
+  else if (pinned !== linkFp) toast('Este convite tem uma identidade diferente da sala que você já conhece. Confira com o professor.', 'error');
+}
 if (invited) {
   joinCode.value = invited;
   if (sessions.get(invited)) goRoom(invited);

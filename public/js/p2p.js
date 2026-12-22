@@ -13,6 +13,7 @@ const MAX_TEXT = 2000;
 const MAX_IMAGE_CHARS = 4_500_000; // ~3,3 MB de imagem em base64
 const MAX_POSTS = 2000;
 const MAX_STUDENTS = 500;
+const MAX_CONNS = 300;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const IMAGE_RE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
 const MUTATING = new Set(['join', 'createPost', 'deletePost', 'updateRoom', 'deleteRoom']);
@@ -68,6 +69,63 @@ function dataUrlToObjectUrl(dataUrl) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return URL.createObjectURL(new Blob([bytes], { type: mime }));
 }
+
+/* ---------- Identidade do professor (assinatura digital) ----------
+ * Cada sala tem um par de chaves ECDSA criado no aparelho do professor.
+ * A chave privada nunca sai do aparelho. Ao conectar, o aluno manda um
+ * desafio aleatório e o professor assina; o aluno confere a assinatura e a
+ * "impressão digital" da chave pública: a do link de convite (#k=...) ou a
+ * que ele guardou na primeira conexão. Assim ninguém consegue se passar pela
+ * sala do professor, mesmo sabendo o código.
+ */
+const ECDSA = { name: 'ECDSA', namedCurve: 'P-256' };
+const SIGN = { name: 'ECDSA', hash: 'SHA-256' };
+const PINS_KEY = 'classportal.p2p.hosts';
+const FP_RE = /^[A-Za-z0-9_-]{22}$/;
+const enc = new TextEncoder();
+
+const b64u = (buf) =>
+  btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (str) => {
+  const s = String(str).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(s + '='.repeat((4 - (s.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+};
+
+async function fingerprint(pubB64u) {
+  const hash = await crypto.subtle.digest('SHA-256', unb64u(pubB64u));
+  return b64u(hash.slice(0, 16));
+}
+
+async function newHostKey() {
+  const pair = await crypto.subtle.generateKey(ECDSA, false, ['sign', 'verify']);
+  const pub = b64u(await crypto.subtle.exportKey('raw', pair.publicKey));
+  return { privateKey: pair.privateKey, pub, fp: await fingerprint(pub) };
+}
+
+const challengeText = (code, nonce) => enc.encode(`classportal-host|${code}|${nonce}`);
+
+export const pins = {
+  all() {
+    try {
+      return JSON.parse(localStorage.getItem(PINS_KEY)) || {};
+    } catch {
+      return {};
+    }
+  },
+  get(code) {
+    return this.all()[normCode(code)] || null;
+  },
+  set(code, fp) {
+    if (!FP_RE.test(fp)) return;
+    const all = this.all();
+    all[normCode(code)] = fp;
+    localStorage.setItem(PINS_KEY, JSON.stringify(all));
+  },
+};
+
+const SPOOF_MSG =
+  'Cuidado: o aparelho que respondeu não é o do professor desta sala. Não publique nada e avise o professor.';
 
 let peerLib;
 function loadPeer() {
@@ -155,7 +213,14 @@ if (channel) channel.onmessage = (e) => localListeners.forEach((fn) => fn(e.data
 /* Regras da sala (as mesmas do servidor Node)                         */
 /* ------------------------------------------------------------------ */
 
-const pub = (r) => ({ code: r.code, name: r.name, teacherName: r.teacherName, locked: r.locked, createdAt: r.createdAt });
+const pub = (r) => ({
+  code: r.code,
+  name: r.name,
+  teacherName: r.teacherName,
+  locked: r.locked,
+  createdAt: r.createdAt,
+  fp: r.hostKey ? r.hostKey.fp : undefined,
+});
 
 const pubPost = (p, viewer) => ({
   id: p.id,
@@ -320,6 +385,14 @@ class Host {
   }
 
   async start() {
+    // Salas antigas sem chave ganham uma agora.
+    await serial(async () => {
+      const room = await store.getRoom(this.code);
+      if (room && !room.hostKey) {
+        room.hostKey = await newHostKey();
+        await store.putRoom(room);
+      }
+    });
     const Peer = await loadPeer();
     this.peer = new Peer(NS + this.code, { debug: 0 });
     this.peer.on('open', () => this.setStatus('online'));
@@ -357,8 +430,20 @@ class Host {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   }
 
+  async hello(conn, nonce) {
+    if (typeof nonce !== 'string' || !/^[a-f0-9]{32}$/.test(nonce)) return;
+    const room = await store.getRoom(this.code);
+    if (!room || !room.hostKey) return;
+    const sig = await crypto.subtle.sign(SIGN, room.hostKey.privateKey, challengeText(this.code, nonce));
+    conn.send({ type: 'hello', pub: room.hostKey.pub, sig: b64u(sig) });
+  }
+
   accept(conn) {
-    const bucket = { start: Date.now(), count: 0, posts: [] };
+    if (this.conns.size >= MAX_CONNS) {
+      conn.on('open', () => conn.close());
+      return;
+    }
+    const bucket = { start: Date.now(), count: 0, posts: [], joins: 0 };
     conn.on('open', () => {
       this.conns.add(conn);
       this.setStatus(this.status);
@@ -369,6 +454,10 @@ class Host {
     });
     conn.on('error', () => conn.close());
     conn.on('data', async (msg) => {
+      if (msg && msg.type === 'hello') {
+        this.hello(conn, msg.nonce).catch(() => {});
+        return;
+      }
       if (!msg || typeof msg !== 'object' || typeof msg.op !== 'string' || !Object.prototype.hasOwnProperty.call(ops, msg.op)) return;
       const now = Date.now();
       if (now - bucket.start > 10_000) {
@@ -384,6 +473,7 @@ class Host {
       try {
         if (bucket.count > 60) throw new ApiError(429, 'Muitas requisições. Aguarde um pouco.');
         if (bucket.posts.length > 20) throw new ApiError(429, 'Você está publicando rápido demais. Aguarde um pouco.');
+        if (msg.op === 'join' && ++bucket.joins > 5) throw new ApiError(429, 'Muitas entradas pelo mesmo aparelho. Recarregue a página.');
         const args = { ...(msg.args || {}), code: this.code, token: msg.token };
         reply.ok = true;
         reply.result = await ops[msg.op](args);
@@ -440,10 +530,11 @@ class Client {
 
   setStatus(s) {
     this.status = s;
-    this.statusListeners.forEach((fn) => fn(s));
+    this.statusListeners.forEach((fn) => fn(s, pins.get(this.code)));
   }
 
   async connect() {
+    if (this.status === 'spoof') throw new ApiError(403, SPOOF_MSG);
     if (this.conn && this.conn.open) return this.conn;
     if (this.connecting) return this.connecting;
     this.connecting = (async () => {
@@ -482,6 +573,7 @@ class Client {
           resolve();
         });
       });
+      await this.verify(conn);
       conn.on('data', (msg) => this.receive(msg));
       conn.on('close', () => {
         if (this.conn === conn) this.conn = null;
@@ -495,12 +587,47 @@ class Client {
     try {
       return await this.connecting;
     } catch (err) {
-      this.setStatus('offline');
+      if (this.status !== 'spoof') this.setStatus('offline');
       throw err;
     } finally {
       this.connecting = null;
       this.onFail = null;
     }
+  }
+
+  /** Confere que quem respondeu é mesmo o aparelho do professor desta sala. */
+  async verify(conn) {
+    const nonce = randomHex(16);
+    const hello = await new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new ApiError(504, 'O aparelho do professor não respondeu. Tente de novo.')), 15_000);
+      const onData = (msg) => {
+        if (msg && msg.type === 'hello') {
+          clearTimeout(t);
+          conn.off('data', onData);
+          resolve(msg);
+        }
+      };
+      conn.on('data', onData);
+      conn.send({ type: 'hello', nonce });
+    });
+    let ok = false;
+    let fp = null;
+    try {
+      if (typeof hello.pub === 'string' && typeof hello.sig === 'string' && hello.pub.length < 200 && hello.sig.length < 200) {
+        const key = await crypto.subtle.importKey('raw', unb64u(hello.pub), ECDSA, false, ['verify']);
+        ok = await crypto.subtle.verify(SIGN, key, unb64u(hello.sig), challengeText(this.code, nonce));
+        fp = await fingerprint(hello.pub);
+      }
+    } catch {
+      ok = false;
+    }
+    const pinned = pins.get(this.code);
+    if (!ok || (pinned && pinned !== fp)) {
+      conn.close();
+      this.setStatus('spoof');
+      throw new ApiError(403, SPOOF_MSG);
+    }
+    if (!pinned) pins.set(this.code, fp); // primeira conexão: guarda a identidade
   }
 
   fail(err) {
@@ -583,6 +710,7 @@ export function createP2PApi({ forceRemote = false } = {}) {
       if (!imageCache.has(key)) {
         try {
           const { data } = await call('image', c, { id: p.imageId }, token);
+          if (typeof data !== 'string' || !IMAGE_RE.test(data)) continue;
           imageCache.set(key, dataUrlToObjectUrl(data));
         } catch {
           continue;
@@ -610,6 +738,7 @@ export function createP2PApi({ forceRemote = false } = {}) {
           locked: false,
           rev: 1,
           teacherToken: `T.${randomHex(32)}`,
+          hostKey: await newHostKey(),
           students: {},
           posts: [],
         };
@@ -668,8 +797,11 @@ export function createP2PApi({ forceRemote = false } = {}) {
     watchConnection(code, onStatus) {
       const cl = client(code);
       cl.statusListeners.add(onStatus);
-      onStatus(cl.status);
+      onStatus(cl.status, pins.get(code));
       return () => cl.statusListeners.delete(onStatus);
     },
   };
 }
+
+// Só para testes automáticos.
+export const _internals = { Host, Client, store, newHostKey, fingerprint };

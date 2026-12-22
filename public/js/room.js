@@ -1,6 +1,6 @@
-import { api, isTestTab } from './api.js?v=2.1.0';
-import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink, pageUrl } from './common.js?v=2.1.0';
-import { openDrawing } from './draw.js?v=2.1.0';
+import { api, isTestTab } from './api.js?v=2.1.1';
+import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink, pageUrl, shortId } from './common.js?v=2.1.1';
+import { openDrawing } from './draw.js?v=2.1.1';
 
 renderDemoBanner();
 
@@ -60,7 +60,7 @@ $('#copyCode').addEventListener('click', async () => {
   toast((await copyText(code)) ? 'Código copiado.' : 'Não foi possível copiar.', 'ok');
 });
 $('#copyLink').addEventListener('click', async () => {
-  const ok = await copyText(roomLink(code));
+  const ok = await copyText(roomLink(code, room && room.fp));
   toast(ok ? 'Link de convite copiado. Envie para os alunos.' : 'Não foi possível copiar.', ok ? 'ok' : 'error');
 });
 
@@ -229,7 +229,8 @@ if (api.mode === 'p2p') {
     };
     api.host(code, (status, connected) => {
       const [ic, text, tone] = texts[status] || texts.connecting;
-      const extra = status === 'online' && connected ? ` ${connected} ${connected === 1 ? 'aparelho conectado' : 'aparelhos conectados'}.` : '';
+      let extra = status === 'online' && connected ? ` ${connected} ${connected === 1 ? 'aparelho conectado' : 'aparelhos conectados'}.` : '';
+      if (status === 'online' && room && room.fp) extra += ` Identidade da sala: ${shortId(room.fp)}.`;
       showNet(ic, text + extra, tone);
     }).then((h) => {
       if (!h) showNet('error', 'Esta sala não está guardada neste aparelho. Abra-a no aparelho em que ela foi criada.', 'bad');
@@ -265,10 +266,12 @@ if (api.mode === 'p2p') {
       connecting: ['sync', 'Conectando ao professor...', 'warn'],
       online: ['wifi_tethering', 'Conectado ao professor.', 'ok'],
       offline: ['wifi_off', 'Sem conexão com o professor. Ele precisa estar com a sala aberta. Tentando de novo...', 'bad'],
+      spoof: ['gpp_bad', 'Cuidado: outro aparelho tentou se passar pela sala do professor. Não publique nada e avise o professor.', 'bad'],
     };
-    api.watchConnection(code, (status) => {
+    api.watchConnection(code, (status, fp) => {
       const [ic, text, tone] = texts[status] || texts.idle;
-      showNet(ic, text, tone);
+      showNet(ic, status === 'online' && fp ? `${text} Identidade da sala: ${shortId(fp)}.` : text, tone);
+      if (status === 'spoof') stopPolling();
     });
   }
 }

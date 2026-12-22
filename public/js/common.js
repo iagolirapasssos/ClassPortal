@@ -1,5 +1,5 @@
 // Utilidades compartilhadas pelas páginas.
-import { isDemo, mode, isTestTab } from './api.js?v=2.1.0';
+import { isDemo, mode, isTestTab } from './api.js?v=2.1.1';
 
 /* ---------- Elementos ---------- */
 
@@ -241,10 +241,13 @@ export function renderDemoBanner() {
   document.body.prepend(bar);
 }
 
-export function roomLink(code) {
+export function roomLink(code, fp) {
   const url = new URL('index.html', window.location.href);
   url.search = '';
-  url.hash = '';
+  url.hash = fp ? `k=${fp}` : '';
   url.searchParams.set('code', code);
   return url.toString();
 }
+
+/** Seis letras da identidade da sala, para conferir de olho. */
+export const shortId = (fp) => (fp ? fp.slice(0, 6).toUpperCase() : '');
