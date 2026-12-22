@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
-  <link rel="stylesheet" href="css/styles.css?v=2.0.1">
-  <script src="js/config.js?v=2.0.1"></script>
-  <script type="module" src="js/room.js?v=2.0.1"></script>
+  <link rel="stylesheet" href="css/styles.css?v=2.1.0">
+  <script src="js/config.js?v=2.1.0"></script>
+  <script type="module" src="js/room.js?v=2.1.0"></script>
 </head>
 <body>
   <header class="topbar">
@@ -30,6 +30,7 @@
       <div class="room-title">
         <h1 id="roomName">Carregando sala...</h1>
         <p id="roomMeta" class="muted"></p>
+        <p id="netStatus" class="net-status" role="status" hidden></p>
       </div>
       <div class="room-code-box">
         <span class="muted small">Código</span>
@@ -44,6 +45,9 @@
       <div id="teacherBar" class="teacher-bar" hidden>
         <span class="pill"><span class="material-symbols-outlined" aria-hidden="true">groups</span><span id="studentsCount">0</span> alunos entraram</span>
         <button id="lockBtn" class="btn btn-ghost btn-small"></button>
+        <button id="previewBtn" class="btn btn-ghost btn-small" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>Ver como aluno
+        </button>
         <button id="deleteRoomBtn" class="btn btn-ghost btn-small danger-text">
           <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>Apagar sala
         </button>

@@ -1,5 +1,5 @@
-import { api, isDemo } from './api.js?v=2.0.1';
-import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner } from './common.js?v=2.0.1';
+import { api, isDemo, isTestTab } from './api.js?v=2.1.0';
+import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner, pageUrl } from './common.js?v=2.1.0';
 
 renderDemoBanner();
 
@@ -13,7 +13,7 @@ const createTeacher = $('#createTeacher');
 const sampleBtn = $('#sampleBtn');
 
 const goRoom = (code) => {
-  window.location.href = `room.html?code=${encodeURIComponent(code)}`;
+  window.location.href = pageUrl(`room.html?code=${encodeURIComponent(code)}`);
 };
 
 function setBusy(form, busy) {
@@ -40,14 +40,22 @@ joinCode.addEventListener('input', () => {
 });
 
 async function lookup(code) {
+  if (api.mode === 'p2p') {
+    joinRoomName.hidden = false;
+    joinRoomName.replaceChildren(icon('sync', 'inline'), ' Procurando a sala...');
+  }
   try {
     const { room } = await api.getRoom(code);
     joinRoomName.hidden = false;
     joinRoomName.replaceChildren(icon('check_circle', 'ok'), ` Sala: ${room.name} (${room.teacherName})`);
   } catch (err) {
+    joinRoomName.hidden = false;
     if (err.status === 404) {
-      joinRoomName.hidden = false;
       joinRoomName.replaceChildren(icon('error', 'bad'), ' Nenhuma sala com esse código.');
+    } else if (err.status === 503) {
+      joinRoomName.replaceChildren(icon('schedule', 'bad'), ' O professor ainda não abriu esta sala. Ele precisa estar com ela aberta.');
+    } else {
+      joinRoomName.replaceChildren(icon('error', 'bad'), ` ${err.message}`);
     }
   }
 }
@@ -87,6 +95,9 @@ createForm.addEventListener('submit', async (e) => {
   }
 });
 
+/* Aba de teste: só entra como aluno */
+if (isTestTab) createForm.closest('.card').hidden = true;
+
 /* Sala de exemplo (só na demonstração) */
 if (isDemo) {
   sampleBtn.hidden = false;
@@ -122,7 +133,7 @@ function renderMyRooms() {
       el(
         'li',
         { class: 'room-item' },
-        el('a', { class: 'room-item-main', href: `room.html?code=${encodeURIComponent(code)}` },
+        el('a', { class: 'room-item-main', href: pageUrl(`room.html?code=${encodeURIComponent(code)}`) },
           icon(s.role === 'teacher' ? 'school' : 'person'),
           el('span', { class: 'room-item-text' },
             el('strong', { text: s.roomName || code }),

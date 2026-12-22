@@ -1,6 +1,6 @@
 {
   "name": "classportal",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Mural de sala de aula: o professor cria a sala, os alunos entram com um código e publicam textos, imagens e desenhos.",
   "main": "server/index.js",
   "private": true,

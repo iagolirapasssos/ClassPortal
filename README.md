@@ -2,8 +2,16 @@
 
 Mural da sala de aula. O professor cria a sala e compartilha um código de 6 letras. Os alunos entram pelo celular ou computador e publicam textos, fotos e desenhos. O professor acompanha tudo em tempo real, apaga publicações e pode pausar os envios.
 
-**Demonstração:** https://iagolirapasssos.github.io/ClassPortal/
-A demonstração roda só no navegador: as salas ficam salvas no aparelho de quem usa. Abra duas abas (uma como professor, outra como aluno) para testar. Para usar com uma turma de verdade, instale o servidor (veja abaixo).
+**Use agora, sem instalar nada:** https://iagolirapasssos.github.io/ClassPortal/
+
+O ClassPortal funciona de dois jeitos:
+
+| | Sem servidor (GitHub Pages) | Com servidor (Node) |
+| --- | --- | --- |
+| Instalar | nada | Node, Docker ou hospedagem |
+| Onde ficam as salas | no aparelho do professor | no servidor |
+| Quando os alunos entram | enquanto o professor está com a página da sala aberta | a qualquer hora |
+| Custo | grátis | o da hospedagem |
 
 ## Recursos
 
@@ -16,6 +24,23 @@ A demonstração roda só no navegador: as salas ficam salvas no aparelho de que
 - Mural atualiza sozinho a cada poucos segundos.
 - Tema claro e escuro automáticos, ícones Google Material Symbols, funciona em WebView (App Inventor/Kodular).
 - Imagens reduzidas no aparelho antes do envio, para economizar internet.
+
+## Modo sem servidor (GitHub Pages)
+
+O navegador do professor faz o papel do servidor:
+
+1. O professor cria a sala. Ela fica guardada no próprio aparelho (IndexedDB).
+2. Com a página da sala aberta, o aparelho do professor fica disponível para a turma, e a tela não apaga sozinha.
+3. Os alunos entram com o código. O aparelho de cada aluno se conecta ao do professor por WebRTC, usando o [PeerJS](https://peerjs.com/). O serviço público e gratuito do PeerJS só apresenta os aparelhos um ao outro; as publicações vão direto de um aparelho para o outro. Quando a rede bloqueia a conexão direta, o PeerJS usa um relé (TURN), e os dados continuam criptografados.
+4. O professor confere a chave de cada aluno antes de aceitar uma publicação, com as mesmas regras do servidor.
+
+Cuidados:
+
+- A sala só abre para os alunos enquanto a página dela estiver aberta no aparelho do professor.
+- As publicações ficam no aparelho em que o professor criou a sala. Limpar os dados do navegador apaga as salas.
+- No botão **Ver como aluno** o professor testa a sala antes da aula, na mesma tela.
+
+Para usar esse modo no seu próprio site estático, publique a pasta gerada por `node scripts/build-demo.js` (modo `p2p`). `MODE=demo node scripts/build-demo.js` gera a demonstração antiga, que guarda tudo em um navegador só.
 
 ## O que mudou da versão 1
 
@@ -101,9 +126,9 @@ Copie a pasta `DATA_DIR`. Cada sala é um arquivo `rooms/CODIGO.json` e as image
 
 O armazenamento em arquivos foi feito para um único processo do Node (uma escola, ou algumas turmas ao mesmo tempo). Para rodar vários servidores juntos, troque `server/store.js` por um banco de dados.
 
-## Demonstração no GitHub Pages
+## Publicação no GitHub Pages
 
-O GitHub Pages só serve arquivos estáticos, então a demonstração usa o modo `demo`, que guarda tudo no navegador. O workflow `.github/workflows/pages.yml` roda `node scripts/build-demo.js` a cada push na `main` e publica a pasta `_site/`.
+O workflow `.github/workflows/pages.yml` roda `node scripts/build-demo.js` a cada push na `main` e publica a pasta `_site/` no modo sem servidor.
 
 Para ligar: Settings > Pages > Source: **GitHub Actions**.
 
@@ -111,10 +136,10 @@ Também dá para deixar o site no Pages e a API num servidor: em `public/js/conf
 
 ## Atualizações
 
-Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.0.1`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
+Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.1.0`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
 
 ```bash
-grep -rl 'v=2.0.1' public | xargs sed -i 's/v=2.0.1/v=2.0.2/g'
+grep -rl 'v=2.1.0' public | xargs sed -i 's/v=2.1.0/v=2.1.1/g'
 ```
 
 ## Testes
@@ -146,6 +171,10 @@ test/        testes da API
 | `DELETE` | `/api/rooms/:code` | professor |
 
 A chave vai no cabeçalho `Authorization: Bearer <chave>`.
+
+## Componentes de terceiros
+
+- [PeerJS](https://github.com/peers/peerjs) 1.5.5, licença MIT, em `public/vendor/peerjs/`.
 
 ## Licença
 

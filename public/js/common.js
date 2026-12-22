@@ -1,5 +1,5 @@
 // Utilidades compartilhadas pelas páginas.
-import { isDemo } from './api.js?v=2.0.1';
+import { isDemo, mode, isTestTab } from './api.js?v=2.1.0';
 
 /* ---------- Elementos ---------- */
 
@@ -30,12 +30,24 @@ export function $(sel, root = document) {
 
 /* ---------- Sessões salvas no navegador ---------- */
 
-const SESSIONS_KEY = isDemo ? 'classportal.demo.sessions' : 'classportal.sessions';
+const SESSIONS_KEY = isTestTab
+  ? 'classportal.test.sessions'
+  : mode === 'server' || !mode
+    ? 'classportal.sessions'
+    : `classportal.${mode}.sessions`;
+// Na aba de teste as sessões ficam só nesta aba (sessionStorage).
+const box = isTestTab ? sessionStorage : localStorage;
+
+/** Mantém o ?teste=1 nos links da aba de teste. */
+export function pageUrl(path) {
+  if (!isTestTab) return path;
+  return path + (path.includes('?') ? '&' : '?') + 'teste=1';
+}
 
 export const sessions = {
   all() {
     try {
-      return JSON.parse(localStorage.getItem(SESSIONS_KEY)) || {};
+      return JSON.parse(box.getItem(SESSIONS_KEY)) || {};
     } catch {
       return {};
     }
@@ -46,12 +58,12 @@ export const sessions = {
   set(code, data) {
     const all = this.all();
     all[code] = { ...all[code], ...data, savedAt: new Date().toISOString() };
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(all));
+    box.setItem(SESSIONS_KEY, JSON.stringify(all));
   },
   remove(code) {
     const all = this.all();
     delete all[code];
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(all));
+    box.setItem(SESSIONS_KEY, JSON.stringify(all));
   },
 };
 
@@ -190,6 +202,30 @@ function hasTransparency(ctx, w, h) {
 /* ---------- Partes comuns da página ---------- */
 
 export function renderDemoBanner() {
+  if (isTestTab) {
+    document.querySelectorAll('a[href="index.html"]').forEach((a) => a.setAttribute('href', pageUrl('index.html')));
+    document.body.prepend(
+      el('div', { class: 'demo-banner' }, icon('visibility'), el('span', {}, el('strong', { text: 'Teste como aluno. ' }), 'Esta aba age como o celular de um aluno.'))
+    );
+    return;
+  }
+  if (mode === 'p2p') {
+    if (!document.getElementById('joinForm')) return;
+    document.body.prepend(
+      el(
+        'div',
+        { class: 'demo-banner info-banner' },
+        icon('wifi_tethering'),
+        el(
+          'span',
+          {},
+          el('strong', { text: 'Sem servidor. ' }),
+          'A sala fica guardada no aparelho do professor e abre para os alunos enquanto ele estiver com a página da sala aberta.'
+        )
+      )
+    );
+    return;
+  }
   if (!isDemo) return;
   const bar = el(
     'div',

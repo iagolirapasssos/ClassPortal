@@ -1,8 +1,16 @@
 // Cliente da API. Dois modos com a mesma interface:
 //  - server: fala com o servidor Node (produção);
-//  - demo: guarda as salas no localStorage do navegador (GitHub Pages).
+//  - demo: guarda as salas no localStorage do navegador (só demonstração);
+//  - p2p: sem servidor; o navegador do professor guarda a sala e os alunos se
+//    conectam direto a ele (GitHub Pages). Veja p2p.js.
+
+import { createP2PApi } from './p2p.js?v=2.1.0';
 
 const cfg = window.CLASSPORTAL_CONFIG || { mode: 'server', apiBase: '' };
+
+/** Aba de teste "ver como aluno" (?teste=1): age como um aparelho de aluno. */
+export const isTestTab = new URLSearchParams(window.location.search).get('teste') === '1';
+export const mode = cfg.mode;
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -247,4 +255,5 @@ function demoApi() {
   };
 }
 
-export const api = isDemo ? demoApi() : serverApi(cfg.apiBase);
+export const api =
+  cfg.mode === 'demo' ? demoApi() : cfg.mode === 'p2p' ? createP2PApi({ forceRemote: isTestTab }) : serverApi(cfg.apiBase);

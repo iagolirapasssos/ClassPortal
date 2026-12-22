@@ -1,6 +1,6 @@
-import { api } from './api.js?v=2.0.1';
-import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink } from './common.js?v=2.0.1';
-import { openDrawing } from './draw.js?v=2.0.1';
+import { api, isTestTab } from './api.js?v=2.1.0';
+import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink, pageUrl } from './common.js?v=2.1.0';
+import { openDrawing } from './draw.js?v=2.1.0';
 
 renderDemoBanner();
 
@@ -8,7 +8,7 @@ const params = new URLSearchParams(window.location.search);
 const code = String(params.get('code') || params.get('room') || '').toUpperCase();
 const session = sessions.get(code);
 if (!code || !session) {
-  window.location.replace(code ? `index.html?code=${encodeURIComponent(code)}` : 'index.html');
+  window.location.replace(pageUrl(code ? `index.html?code=${encodeURIComponent(code)}` : 'index.html'));
   throw new Error('sem sessão');
 }
 
@@ -91,7 +91,7 @@ if (isTeacher) {
     try {
       await api.deleteRoom(code, session.token);
       sessions.remove(code);
-      window.location.href = 'index.html';
+      window.location.href = pageUrl('index.html');
     } catch (err) {
       toast(err.message, 'error');
     }
@@ -161,6 +161,7 @@ function openLightbox(src) {
 }
 
 let refreshing = false;
+let shownError = false;
 async function refresh(force = false) {
   if (refreshing) return;
   refreshing = true;
@@ -177,15 +178,16 @@ async function refresh(force = false) {
     if (err.status === 404) {
       sessions.remove(code);
       toast('Esta sala foi apagada.', 'error');
-      setTimeout(() => (window.location.href = 'index.html'), 1500);
+      setTimeout(() => (window.location.href = pageUrl('index.html')), 1500);
       stopPolling();
     } else if (err.status === 401) {
       sessions.remove(code);
-      window.location.replace(`index.html?code=${encodeURIComponent(code)}`);
+      window.location.replace(pageUrl(`index.html?code=${encodeURIComponent(code)}`));
       stopPolling();
     } else if (!rev) {
-      $('#roomName').textContent = 'Não foi possível abrir a sala';
-      toast(err.message, 'error');
+      $('#roomName').textContent = session.roomName || 'Não foi possível abrir a sala';
+      if (!shownError) toast(err.message, 'error');
+      shownError = true;
     }
   } finally {
     refreshing = false;
@@ -194,7 +196,8 @@ async function refresh(force = false) {
 
 function startPolling() {
   stopPolling();
-  timer = setInterval(() => refresh(), document.hidden ? 20000 : 4000);
+  const fast = api.mode === 'p2p' ? 12000 : 4000; // no modo sem servidor o professor avisa as mudanças
+  timer = setInterval(() => refresh(), document.hidden ? 20000 : fast);
 }
 function stopPolling() {
   clearInterval(timer);
@@ -203,7 +206,72 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refresh();
   startPolling();
 });
-api.subscribe(() => refresh());
+api.subscribe(() => refresh(), code);
+
+/* ---------- Conexão sem servidor (P2P) ---------- */
+
+const imageOptions = api.mode === 'demo' ? { maxSide: 1000, quality: 0.8 } : api.mode === 'p2p' ? { maxSide: 1400, quality: 0.82 } : undefined;
+const netStatus = $('#netStatus');
+
+function showNet(iconName, text, tone) {
+  netStatus.hidden = false;
+  netStatus.className = `net-status ${tone || ''}`.trim();
+  netStatus.replaceChildren(icon(iconName, 'inline'), ` ${text}`);
+}
+
+if (api.mode === 'p2p') {
+  if (isTeacher && !isTestTab) {
+    const texts = {
+      connecting: ['sync', 'Abrindo a sala para os alunos...', 'warn'],
+      online: ['wifi_tethering', 'Sala aberta para os alunos. Deixe esta página aberta durante a aula.', 'ok'],
+      duplicate: ['tab', 'Esta sala já está aberta em outra aba ou aparelho. Feche a outra para os alunos entrarem aqui.', 'bad'],
+      error: ['wifi_off', 'Não foi possível abrir a sala para os alunos. Confira a internet e recarregue a página.', 'bad'],
+    };
+    api.host(code, (status, connected) => {
+      const [ic, text, tone] = texts[status] || texts.connecting;
+      const extra = status === 'online' && connected ? ` ${connected} ${connected === 1 ? 'aparelho conectado' : 'aparelhos conectados'}.` : '';
+      showNet(ic, text + extra, tone);
+    }).then((h) => {
+      if (!h) showNet('error', 'Esta sala não está guardada neste aparelho. Abra-a no aparelho em que ela foi criada.', 'bad');
+    });
+    const previewBtn = $('#previewBtn');
+    previewBtn.hidden = false;
+    previewBtn.addEventListener('click', () => {
+      const close = () => overlay.remove();
+      const frame = el('iframe', {
+        class: 'preview-frame',
+        title: 'Visão do aluno',
+        src: `index.html?code=${encodeURIComponent(code)}&teste=1`,
+      });
+      const overlay = el(
+        'div',
+        { class: 'overlay', onclick: (e) => e.target === overlay && close() },
+        el(
+          'div',
+          { class: 'dialog dialog-preview', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ver como aluno' },
+          el('div', { class: 'draw-head' },
+            el('h3', {}, icon('smartphone'), ' Ver como aluno'),
+            el('button', { class: 'icon-btn', title: 'Fechar', 'aria-label': 'Fechar', onclick: close }, icon('close'))
+          ),
+          el('p', { class: 'muted small', text: 'Entre com um nome de teste para ver a sala como um aluno vê. O teste conta como um aluno na sala.' }),
+          frame
+        )
+      );
+      document.body.append(overlay);
+    });
+  } else {
+    const texts = {
+      idle: ['sync', 'Conectando ao professor...', 'warn'],
+      connecting: ['sync', 'Conectando ao professor...', 'warn'],
+      online: ['wifi_tethering', 'Conectado ao professor.', 'ok'],
+      offline: ['wifi_off', 'Sem conexão com o professor. Ele precisa estar com a sala aberta. Tentando de novo...', 'bad'],
+    };
+    api.watchConnection(code, (status) => {
+      const [ic, text, tone] = texts[status] || texts.idle;
+      showNet(ic, text, tone);
+    });
+  }
+}
 
 /* ---------- Nova publicação ---------- */
 
@@ -220,13 +288,13 @@ postImage.addEventListener('change', async () => {
   postImage.value = '';
   if (!file) return;
   if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) return toast('Use uma imagem PNG, JPG, GIF ou WEBP.', 'error');
-  setImage(await compressImage(file, api.mode === 'demo' ? { maxSide: 1000, quality: 0.8 } : undefined));
+  setImage(await compressImage(file, imageOptions));
 });
 $('#removeImage').addEventListener('click', () => setImage(null));
 
 $('#drawBtn').addEventListener('click', async () => {
   const file = await openDrawing();
-  if (file) setImage(await compressImage(file, api.mode === 'demo' ? { maxSide: 1000, quality: 0.8 } : undefined));
+  if (file) setImage(await compressImage(file, imageOptions));
 });
 
 postText.addEventListener('input', () => {
