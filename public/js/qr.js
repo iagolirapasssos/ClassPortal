@@ -1,6 +1,6 @@
 // Convite da sala em QR Code, em tela grande para projetar na aula.
-import qrcode from '../vendor/qrcode/qrcode.mjs?v=2.1.4';
-import { el, icon, toast, copyText } from './common.js?v=2.1.4';
+import qrcode from '../vendor/qrcode/qrcode.mjs?v=2.1.5';
+import { el, icon, toast, copyText } from './common.js?v=2.1.5';
 
 const SVG = 'http://www.w3.org/2000/svg';
 

@@ -37,7 +37,7 @@ O navegador do professor faz o papel do servidor:
 
 Segurança:
 
-- Prefira o **QR Code** ou o **link de convite**: ele já leva a identidade da sala, e nenhum outro aparelho consegue se passar pela sala do professor.
+- Prefira o **QR Code** ou o **link de convite**: os dois já levam a identidade da sala, e nenhum outro aparelho consegue se passar pela sala do professor.
 - Textos aparecem sempre como texto, imagens só em PNG, JPG, GIF ou WEBP de até 3 MB, e cada conexão tem limite de pedidos por minuto.
 - Nenhuma chave de professor ou aluno é enviada para outros aparelhos.
 
@@ -143,10 +143,10 @@ Também dá para deixar o site no Pages e a API num servidor: em `public/js/conf
 
 ## Atualizações
 
-Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.1.4`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
+Os arquivos de `public/` são carregados com `?v=VERSÃO` (ex: `css/styles.css?v=2.1.5`) para o navegador não usar cópia antiga. Ao mudar o site, troque essa versão em todos os arquivos de uma vez:
 
 ```bash
-grep -rl 'v=2.1.4' public | xargs sed -i 's/v=2.1.4/v=2.1.5/g'
+grep -rl 'v=2.1.5' public | xargs sed -i 's/v=2.1.5/v=2.1.6/g'
 ```
 
 ## Testes
