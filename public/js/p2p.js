@@ -16,6 +16,25 @@ const MAX_STUDENTS = 500;
 const MAX_CONNS = 300;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const IMAGE_RE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
+// STUN do Google e relés TURN do PeerJS (UDP e TCP), para redes que bloqueiam conexão direta.
+const PEER_OPTIONS = {
+  debug: 0,
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      {
+        urls: [
+          'turn:eu-0.turn.peerjs.com:3478',
+          'turn:us-0.turn.peerjs.com:3478',
+          'turn:eu-0.turn.peerjs.com:3478?transport=tcp',
+          'turn:us-0.turn.peerjs.com:3478?transport=tcp',
+        ],
+        username: 'peerjs',
+        credential: 'peerjsp',
+      },
+    ],
+  },
+};
 const MUTATING = new Set(['join', 'createPost', 'deletePost', 'updateRoom', 'deleteRoom']);
 
 export class ApiError extends Error {
@@ -394,7 +413,7 @@ class Host {
       }
     });
     const Peer = await loadPeer();
-    this.peer = new Peer(NS + this.code, { debug: 0 });
+    this.peer = new Peer(NS + this.code, PEER_OPTIONS);
     this.peer.on('open', () => this.setStatus('online'));
     this.peer.on('connection', (conn) => this.accept(conn));
     this.peer.on('disconnected', () => {
@@ -516,6 +535,8 @@ class Host {
 /* ------------------------------------------------------------------ */
 
 const OFFLINE_MSG = 'O professor não está com a sala aberta agora. Peça para ele abrir a sala no aparelho dele e tente de novo.';
+const BLOCKED_MSG =
+  'A sala foi encontrada, mas a rede não deixou o seu aparelho se conectar ao do professor. Tente outra rede, como os dados móveis do celular.';
 const clients = new Map();
 
 class Client {
@@ -540,9 +561,12 @@ class Client {
     this.connecting = (async () => {
       const Peer = await loadPeer();
       if (!this.peer || this.peer.destroyed) {
-        this.peer = new Peer({ debug: 0 });
+        this.peer = new Peer(PEER_OPTIONS);
         await new Promise((resolve, reject) => {
-          const t = setTimeout(() => reject(new ApiError(0, 'Sem conexão. Confira a internet e tente de novo.')), 15_000);
+          const t = setTimeout(
+            () => reject(new ApiError(0, 'Não foi possível acessar o serviço de conexão. Confira a internet e tente de novo.')),
+            15_000
+          );
           this.peer.once('open', () => {
             clearTimeout(t);
             resolve();
@@ -560,10 +584,12 @@ class Client {
       this.setStatus('connecting');
       const conn = this.peer.connect(NS + this.code, { reliable: true });
       await new Promise((resolve, reject) => {
+        // Se o professor não existe, o PeerJS avisa logo (peer-unavailable).
+        // Se o tempo acaba, a sala existe mas a rede bloqueou a conexão.
         const t = setTimeout(() => {
           conn.close();
-          reject(new ApiError(503, OFFLINE_MSG));
-        }, 15_000);
+          reject(new ApiError(503, BLOCKED_MSG));
+        }, 20_000);
         this.onFail = (err) => {
           clearTimeout(t);
           reject(err);

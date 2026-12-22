@@ -1,6 +1,6 @@
-import { api, isDemo, isTestTab } from './api.js?v=2.1.1';
-import { pins } from './p2p.js?v=2.1.1';
-import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner, pageUrl } from './common.js?v=2.1.1';
+import { api, isDemo, isTestTab } from './api.js?v=2.1.2';
+import { pins } from './p2p.js?v=2.1.2';
+import { $, el, icon, sessions, toast, confirmDialog, renderDemoBanner, pageUrl } from './common.js?v=2.1.2';
 
 renderDemoBanner();
 
@@ -54,7 +54,7 @@ async function lookup(code) {
     if (err.status === 404) {
       joinRoomName.replaceChildren(icon('error', 'bad'), ' Nenhuma sala com esse código.');
     } else if (err.status === 503) {
-      joinRoomName.replaceChildren(icon('schedule', 'bad'), ' O professor ainda não abriu esta sala. Ele precisa estar com ela aberta.');
+      joinRoomName.replaceChildren(icon('schedule', 'bad'), ` ${err.message}`);
     } else {
       joinRoomName.replaceChildren(icon('error', 'bad'), ` ${err.message}`);
     }

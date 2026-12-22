@@ -1,6 +1,6 @@
-import { api, isTestTab } from './api.js?v=2.1.1';
-import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink, pageUrl, shortId } from './common.js?v=2.1.1';
-import { openDrawing } from './draw.js?v=2.1.1';
+import { api, isTestTab } from './api.js?v=2.1.2';
+import { $, el, icon, sessions, toast, confirmDialog, formatDate, initials, copyText, compressImage, renderDemoBanner, roomLink, pageUrl, shortId } from './common.js?v=2.1.2';
+import { openDrawing } from './draw.js?v=2.1.2';
 
 renderDemoBanner();
 

@@ -1,5 +1,5 @@
 // Utilidades compartilhadas pelas páginas.
-import { isDemo, mode, isTestTab } from './api.js?v=2.1.1';
+import { isDemo, mode, isTestTab } from './api.js?v=2.1.2';
 
 /* ---------- Elementos ---------- */
 
